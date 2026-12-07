@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="The Wellness Haus admin dashboard concept." />
+  <title>The Wellness Haus — Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Gloock&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css?v=1" />
+</head>
+<body>
+  <div class="demo-bar">Private admin concept · Sample data only</div>
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/"><span>WH</span><div>The Wellness<br>Haus</div></a>
+      <nav aria-label="Dashboard sections">
+        <button class="nav-item active" data-view="overview"><span>⌂</span>Overview</button>
+        <button class="nav-item" data-view="appointments"><span>◷</span>Appointments <b>5</b></button>
+        <button class="nav-item" data-view="clients"><span>♡</span>Clients</button>
+        <button class="nav-item" data-view="consultations"><span>◌</span>Consultations</button>
+        <button class="nav-item" data-view="earnings"><span>$</span>Earnings</button>
+      </nav>
+      <div class="sidebar-note"><span>✦</span><p><b>Today’s intention</b><br>Give great care. Let the dashboard remember the details.</p></div>
+      <a class="back-site" href="/">← View client website</a>
+    </aside>
+
+    <main>
+      <header class="topbar"><button class="mobile-menu" aria-label="Open menu">☰</button><div><p class="eyebrow">MONDAY · BUSINESS OVERVIEW</p><h1>Good morning, <em>beautiful.</em></h1></div><div class="admin-profile"><div><b>Wellness Haus</b><span>Owner account</span></div><span class="avatar">WH</span></div></header>
+
+      <section class="view active" id="overview">
+        <div class="stat-grid">
+          <article class="stat green"><span class="stat-icon">↗</span><p>Revenue this month</p><strong>$3,480</strong><small>+18% from last month</small></article>
+          <article class="stat purple"><span class="stat-icon">♡</span><p>Active clients</p><strong>42</strong><small>8 new this month</small></article>
+          <article class="stat tan"><span class="stat-icon">◌</span><p>Consultation conversion</p><strong>72%</strong><small>8 of 11 booked a service</small></article>
+          <article class="stat cream"><span class="stat-icon">◷</span><p>Appointments this week</p><strong>14</strong><small>5 still upcoming</small></article>
+        </div>
+        <div class="dashboard-grid">
+          <section class="panel schedule-panel"><div class="panel-head"><div><p class="eyebrow">NEXT UP</p><h2>Upcoming appointments</h2></div><button class="link-button" data-go="appointments">See full schedule →</button></div><div id="overviewAppointments" class="appointment-list"></div></section>
+          <aside class="panel pulse"><p class="eyebrow">BUSINESS PULSE</p><h2>Things to notice</h2><div class="pulse-item"><span class="pulse-number">3</span><p><b>clients are ready to rebook</b><br><small>It’s been 5+ weeks since their last visit.</small></p></div><div class="pulse-item"><span class="pulse-number lavender">2</span><p><b>consultations need follow-up</b><br><small>A gentle check-in may help them decide.</small></p></div><div class="pulse-item"><span class="pulse-number sand">$420</span><p><b>still expected this week</b><br><small>Remaining balances after appointments.</small></p></div><button class="button-soft" data-go="clients">View client care list</button></aside>
+        </div>
+        <section class="panel"><div class="panel-head"><div><p class="eyebrow">CLIENT LOVE</p><h2>Recent client activity</h2></div><button class="link-button" data-go="clients">View everyone →</button></div><div id="recentClients" class="client-cards"></div></section>
+      </section>
+
+      <section class="view" id="appointments"><div class="page-head"><div><p class="eyebrow">YOUR WEEK</p><h2>Upcoming appointments</h2><p>Travel, setup, deposits, and client details in one calm view.</p></div><button class="primary-action" id="addBlock">＋ Block personal time</button></div><div class="date-strip"><button>Today<br><b>10</b></button><button class="selected">Wed<br><b>12</b></button><button>Fri<br><b>14</b></button><button>Sat<br><b>15</b></button></div><div id="allAppointments" class="appointment-list large"></div></section>
+
+      <section class="view" id="clients"><div class="page-head"><div><p class="eyebrow">CLIENT CARE</p><h2>All clients</h2><p>See who’s new, who keeps coming back, and who may need a little follow-up.</p></div><div class="client-tools"><input id="clientSearch" type="search" placeholder="Search name, email, or phone"/><select id="clientFilter"><option value="all">All clients</option><option value="new">New clients</option><option value="repeat">Repeat clients</option><option value="blocked">Blocked</option></select></div></div><div class="table-wrap"><table><thead><tr><th>Client</th><th>Status</th><th>Visits</th><th>Contact</th><th>Last / next visit</th><th>Lifetime value</th><th></th></tr></thead><tbody id="clientTable"></tbody></table></div></section>
+
+      <section class="view" id="consultations"><div class="page-head"><div><p class="eyebrow">FROM CURIOUS TO CARED FOR</p><h2>Consultation conversions</h2><p>Track who booked afterward and who could use a thoughtful follow-up.</p></div><div class="conversion-ring"><strong>72%</strong><span>converted</span></div></div><div class="consult-grid" id="consultationGrid"></div></section>
+
+      <section class="view" id="earnings"><div class="page-head"><div><p class="eyebrow">MONEY, MADE CLEAR</p><h2>Earnings</h2><p>Deposits, completed balances, and the revenue your care is creating.</p></div><button class="primary-action">Download monthly report</button></div><div class="stat-grid earnings-stats"><article class="stat green"><p>Collected this month</p><strong>$3,480</strong><small>$640 in deposits</small></article><article class="stat purple"><p>Expected this week</p><strong>$420</strong><small>Remaining balances</small></article><article class="stat tan"><p>Average booking</p><strong>$87</strong><small>Including add-ons</small></article></div><section class="panel earnings-panel"><div><p class="eyebrow">LAST 6 MONTHS</p><h2>Revenue rhythm</h2></div><div class="chart" aria-label="Monthly revenue bar chart"><div style="--h:52%"><span>$1.9k</span><i></i><b>Jun</b></div><div style="--h:64%"><span>$2.4k</span><i></i><b>Jul</b></div><div style="--h:59%"><span>$2.2k</span><i></i><b>Aug</b></div><div style="--h:76%"><span>$2.8k</span><i></i><b>Sep</b></div><div style="--h:81%"><span>$3.0k</span><i></i><b>Oct</b></div><div style="--h:94%"><span>$3.5k</span><i></i><b>Nov</b></div></div></section></section>
+    </main>
+  </div>
+
+  <dialog id="actionDialog"><button class="dialog-close" aria-label="Close">×</button><p class="eyebrow" id="dialogEyebrow">APPOINTMENT ACTION</p><h2 id="dialogTitle">Reschedule appointment</h2><div id="dialogBody"></div><div class="dialog-actions"><button class="button-light dialog-cancel">Never mind</button><button class="primary-action" id="dialogConfirm">Save change</button></div></dialog>
+  <div class="toast" role="status" aria-live="polite"></div>
+  <script src="admin.js?v=1"></script>
+</body>
+</html>
