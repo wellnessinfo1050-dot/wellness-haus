@@ -12,6 +12,7 @@ let services = [];
 let currentUserId = null;
 let authRevision = 0;
 let loadRevision = 0;
+const savingAppointments = new Set();
 
 function clearPrivateData() {
   clients = [];
@@ -57,12 +58,62 @@ function appointmentCard(row) {
   card.append(element('p', dateTime.format(new Date(row.starts_at))));
   card.append(element('p', `${service?.name || row.kind} · ${row.duration_minutes || Math.round((new Date(row.ends_at) - new Date(row.starts_at)) / 60000)} min · ${row.status.replaceAll('_', ' ')}`));
   if (row.address) card.append(element('p', row.address));
+  if (row.meeting_type) card.append(element('p', `Meeting: ${row.meeting_type}`));
+  if (row.total_cents !== null) card.append(element('p', `Service total: ${new Intl.NumberFormat('en-US', {style:'currency', currency:'USD'}).format(row.total_cents / 100)}`));
+  if (person) card.append(element('p', `${person.email} · ${person.phone}`));
   if (Array.isArray(row.addons) && row.addons.length) {
     card.append(element('p', 'Add-ons: ' + row.addons.map(addon =>
       typeof addon === 'string' ? addon : addon.name || addon.id || 'Add-on').join(', ')));
   }
   if (row.scraping_notes) card.append(element('p', `Scraping focus: ${row.scraping_notes}`));
+  if (row.kind !== 'block' && ['pending', 'confirmed'].includes(row.status)) {
+    const actions = element('div', undefined, 'appointment-actions');
+    if (row.status === 'pending') {
+      const confirm = element('button', 'Confirm appointment');
+      confirm.type = 'button';
+      confirm.disabled = savingAppointments.has(row.id);
+      confirm.addEventListener('click', () => updateAppointmentStatus(row, 'confirmed'));
+      actions.append(confirm);
+    }
+    const cancel = element('button', 'Cancel appointment');
+    cancel.type = 'button';
+    cancel.disabled = savingAppointments.has(row.id);
+    cancel.addEventListener('click', () => updateAppointmentStatus(row, 'cancelled'));
+    actions.append(cancel);
+    card.append(actions);
+    card.append(element('small', 'Status changes do not send a message or collect payment. Contact the client directly.'));
+  }
   return card;
+}
+
+async function updateAppointmentStatus(row, nextStatus) {
+  if (!currentUserId || savingAppointments.has(row.id)) return;
+  const label = nextStatus === 'confirmed' ? 'Confirm this appointment?' : 'Cancel this appointment and release its calendar time?';
+  if (!window.confirm(label + ' No client notification will be sent.')) return;
+  const userId = currentUserId;
+  savingAppointments.add(row.id);
+  renderAppointments();
+  dashboardStatus.textContent = 'Saving appointment…';
+  try {
+    const { data, error } = await client.from('wh_appointments')
+      .update({status: nextStatus}).eq('id', row.id).eq('status', row.status).select('id');
+    if (userId !== currentUserId) return;
+    if (error) throw error;
+    if (!data?.length) {
+      await loadDashboard();
+      dashboardStatus.textContent = 'This appointment changed elsewhere. Records have been refreshed.';
+    } else {
+      await loadDashboard();
+      dashboardStatus.textContent = nextStatus === 'confirmed'
+        ? 'Appointment confirmed. Contact the client directly; no message was sent.'
+        : 'Appointment cancelled and calendar time released. No message was sent.';
+    }
+  } catch {
+    if (userId === currentUserId) dashboardStatus.textContent = 'Unable to save. Refresh to check the current status before retrying.';
+  } finally {
+    savingAppointments.delete(row.id);
+    if (userId === currentUserId) renderAppointments();
+  }
 }
 
 function renderAppointments() {

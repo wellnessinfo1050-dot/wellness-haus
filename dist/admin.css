@@ -38,3 +38,5 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
  .login-panel{padding:24px;margin-top:5vh}
 }
 
+
+.appointment-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.appointment-actions button{padding:10px 14px;border-radius:999px;border:1px solid #8F7AAD;background:#D8CDE8;color:#183B2D;cursor:pointer}.appointment-actions button:disabled{opacity:.5;cursor:wait}.owner-appointment small{display:block;line-height:1.5}
