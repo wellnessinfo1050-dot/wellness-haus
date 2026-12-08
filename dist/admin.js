@@ -1,45 +1,207 @@
-const clients=[
- {id:1,name:'Maya Johnson',initials:'MJ',status:'repeat',visits:8,email:'maya.j@example.com',phone:'(404) 555-0134',last:'Oct 18',next:'Nov 12',value:720},
- {id:2,name:'Nia Brooks',initials:'NB',status:'new',visits:1,email:'nia.b@example.com',phone:'(678) 555-0182',last:'Nov 2',next:'Nov 14',value:95},
- {id:3,name:'Camille Reed',initials:'CR',status:'repeat',visits:5,email:'camille.r@example.com',phone:'(470) 555-0166',last:'Oct 26',next:'Nov 15',value:485},
- {id:4,name:'Jordan Ellis',initials:'JE',status:'new',visits:0,email:'jordan.e@example.com',phone:'(404) 555-0199',last:'—',next:'Consult · Nov 12',value:20},
- {id:5,name:'Avery Thomas',initials:'AT',status:'repeat',visits:12,email:'avery.t@example.com',phone:'(678) 555-0107',last:'Nov 1',next:'Nov 19',value:1080},
- {id:6,name:'Renee Walker',initials:'RW',status:'repeat',visits:3,email:'renee.w@example.com',phone:'(470) 555-0121',last:'Sep 22',next:'—',value:285}
-];
-let appointments=[
- {id:1,time:'10:00 AM',duration:'60 min',client:'Maya Johnson',initials:'MJ',service:'Happy Feet',location:'Midtown · Deposit paid',day:'Wed, Nov 12'},
- {id:2,time:'1:00 PM',duration:'20 min',client:'Jordan Ellis',initials:'JE',service:'Pre-booking consultation',location:'Video call · $20 paid',day:'Wed, Nov 12'},
- {id:3,time:'4:30 PM',duration:'90 min',client:'Camille Reed',initials:'CR',service:'Deep Tissue',location:'Decatur · Deposit paid',day:'Wed, Nov 12'},
- {id:4,time:'11:00 AM',duration:'60 min',client:'Nia Brooks',initials:'NB',service:'Sports Stretch',location:'Buckhead · Deposit paid',day:'Fri, Nov 14'},
- {id:5,time:'9:30 AM',duration:'60 min',client:'Avery Thomas',initials:'AT',service:'Swedish',location:'East Point · Deposit paid',day:'Sat, Nov 15'}
-];
-const consultations=[
- {name:'Jordan Ellis',initials:'JE',date:'Nov 12',status:'upcoming',note:'First consultation · Video call'},
- {name:'Nia Brooks',initials:'NB',date:'Nov 3',status:'converted',note:'Booked Sports Stretch for Nov 14'},
- {name:'Talia King',initials:'TK',date:'Oct 30',status:'follow-up',note:'Interested in Deep Tissue · No booking yet'},
- {name:'Renee Walker',initials:'RW',date:'Oct 22',status:'converted',note:'Booked Swedish'},
- {name:'Sierra Davis',initials:'SD',date:'Oct 19',status:'follow-up',note:'Asked about travel range · Follow up'},
- {name:'Maya Johnson',initials:'MJ',date:'Sep 28',status:'converted',note:'Now a repeat client · 8 visits'}
-];
-const views=document.querySelectorAll('.view');
-function go(view){views.forEach(v=>v.classList.toggle('active',v.id===view));document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===view));document.querySelector('.sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
-document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
-document.querySelector('.mobile-menu').addEventListener('click',()=>document.querySelector('.sidebar').classList.toggle('open'));
-function appointmentMarkup(a){return `<article class="appointment" data-id="${a.id}"><div class="appointment-time"><b>${a.time}</b><span>${a.duration}</span></div><div class="appointment-client"><span class="initial">${a.initials}</span><div><b>${a.client}</b><small>${a.service}<br>${a.day} · ${a.location}</small></div></div><div class="appointment-actions"><button class="icon-btn" data-action="reschedule" data-id="${a.id}">Reschedule</button><button class="icon-btn" data-action="cancel" data-id="${a.id}">Cancel</button></div></article>`}
-function renderAppointments(){document.querySelector('#overviewAppointments').innerHTML=appointments.slice(0,3).map(appointmentMarkup).join('');document.querySelector('#allAppointments').innerHTML=appointments.length?appointments.map(appointmentMarkup).join(''):'<p>No upcoming appointments.</p>';bindAppointmentActions();}
-function bindAppointmentActions(){document.querySelectorAll('[data-action="reschedule"]').forEach(b=>b.onclick=()=>openAppointmentDialog('reschedule',Number(b.dataset.id)));document.querySelectorAll('[data-action="cancel"]').forEach(b=>b.onclick=()=>openAppointmentDialog('cancel',Number(b.dataset.id)));}
-function renderRecent(){document.querySelector('#recentClients').innerHTML=clients.slice(0,3).map(c=>`<article class="client-card"><span class="initial">${c.initials}</span><div><b>${c.name}</b><small>${c.status==='new'?'New client':'Repeat client'} · Next: ${c.next}</small></div><strong>${c.visits}</strong></article>`).join('');}
-function renderClients(){const q=document.querySelector('#clientSearch').value.toLowerCase();const filter=document.querySelector('#clientFilter').value;const rows=clients.filter(c=>(filter==='all'||c.status===filter)&&`${c.name} ${c.email} ${c.phone}`.toLowerCase().includes(q));document.querySelector('#clientTable').innerHTML=rows.map(c=>`<tr><td><div class="person"><span class="initial">${c.initials}</span><div><b>${c.name}</b><small>${c.email}</small></div></div></td><td><span class="badge ${c.status}">${c.status}</span></td><td><b>${c.visits}</b></td><td>${c.phone}</td><td>${c.last} / <b>${c.next}</b></td><td><b>$${c.value.toLocaleString()}</b></td><td class="row-menu"><button class="more" data-client="${c.id}" aria-label="Client actions">•••</button></td></tr>`).join('')||'<tr><td colspan="7">No clients match this view.</td></tr>';document.querySelectorAll('.more').forEach(b=>b.onclick=()=>toggleClientMenu(b,Number(b.dataset.client)));}
-function toggleClientMenu(button,id){document.querySelectorAll('.menu-pop').forEach(m=>m.remove());const c=clients.find(x=>x.id===id);const menu=document.createElement('div');menu.className='menu-pop';menu.innerHTML=`<button data-client-action="contact">Contact client</button><button data-client-action="reschedule">Reschedule next visit</button><button data-client-action="block">${c.status==='blocked'?'Unblock':'Block'} client</button>`;button.parentElement.appendChild(menu);menu.querySelectorAll('button').forEach(b=>b.onclick=()=>handleClientAction(b.dataset.clientAction,c));}
-function handleClientAction(action,client){document.querySelectorAll('.menu-pop').forEach(m=>m.remove());if(action==='contact'){showToast(`Contact options opened for ${client.name}`);return}if(action==='reschedule'){const apt=appointments.find(a=>a.client===client.name);apt?openAppointmentDialog('reschedule',apt.id):showToast('No upcoming appointment to reschedule');return}openClientBlock(client);}
-function renderConsultations(){document.querySelector('#consultationGrid').innerHTML=consultations.map(c=>`<article class="consult-card"><div class="consult-top"><span class="initial">${c.initials}</span><span class="badge ${c.status==='converted'?'repeat':c.status==='follow-up'?'new':'repeat'}">${c.status}</span></div><h3>${c.name}</h3><p>${c.note}</p><div class="consult-meta"><span>Consultation</span><b>${c.date}</b></div>${c.status==='follow-up'?'<button class="button-soft follow-up">Send follow-up</button>':''}</article>`).join('');document.querySelectorAll('.follow-up').forEach(b=>b.onclick=()=>showToast('Follow-up draft opened'));}
-const dialog=document.querySelector('#actionDialog');let pendingAction=null;
-function openAppointmentDialog(action,id){const apt=appointments.find(a=>a.id===id);pendingAction={action,id};document.querySelector('#dialogEyebrow').textContent='APPOINTMENT ACTION';document.querySelector('#dialogTitle').textContent=action==='cancel'?'Cancel this appointment?':'Reschedule appointment';document.querySelector('#dialogConfirm').textContent=action==='cancel'?'Cancel appointment':'Save new time';document.querySelector('#dialogBody').innerHTML=action==='cancel'?`<p class="dialog-warning">${apt.client}’s deposit will become a transferable booking credit. This demo will remove the appointment from the upcoming list.</p>`:`<label class="dialog-field">New available date<select id="newDay"><option>Friday, Nov 14</option><option>Saturday, Nov 15</option><option>Wednesday, Nov 19</option></select></label><label class="dialog-field">Available time<select id="newTime"><option>10:00 AM</option><option>1:00 PM</option><option>4:30 PM</option></select></label>`;dialog.showModal();}
-function openClientBlock(client){pendingAction={action:client.status==='blocked'?'unblock':'block',clientId:client.id};document.querySelector('#dialogEyebrow').textContent='CLIENT ACCESS';document.querySelector('#dialogTitle').textContent=client.status==='blocked'?`Unblock ${client.name}?`:`Block ${client.name}?`;document.querySelector('#dialogBody').innerHTML=`<p class="dialog-warning">${client.status==='blocked'?'They will be able to request appointments again.':'They will no longer be able to book online. Their history remains safely in your client list.'}</p>`;document.querySelector('#dialogConfirm').textContent=client.status==='blocked'?'Unblock client':'Block client';dialog.showModal();}
-document.querySelector('#dialogConfirm').onclick=()=>{if(!pendingAction)return;if(pendingAction.action==='cancel'){const apt=appointments.find(a=>a.id===pendingAction.id);appointments=appointments.filter(a=>a.id!==pendingAction.id);showToast(`${apt.client}’s appointment canceled · deposit saved as credit`);renderAppointments()}else if(pendingAction.action==='reschedule'){const apt=appointments.find(a=>a.id===pendingAction.id);apt.day=document.querySelector('#newDay').value;apt.time=document.querySelector('#newTime').value;showToast(`${apt.client} rescheduled`);renderAppointments()}else{const c=clients.find(c=>c.id===pendingAction.clientId);c.status=pendingAction.action==='block'?'blocked':'repeat';showToast(`${c.name} ${pendingAction.action}ed`);renderClients()}dialog.close();pendingAction=null};
-document.querySelector('.dialog-close').onclick=()=>dialog.close();document.querySelector('.dialog-cancel').onclick=()=>dialog.close();
-document.querySelector('#clientSearch').addEventListener('input',renderClients);document.querySelector('#clientFilter').addEventListener('change',renderClients);
-document.querySelector('#addBlock').onclick=()=>showToast('Personal-time calendar block added');
-let toastTimer;function showToast(message){const toast=document.querySelector('.toast');toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2500)}
-renderAppointments();renderRecent();renderClients();renderConsultations();
+import { supabaseConfig } from './supabase-config.js';
+
+const loginPanel = document.querySelector('#loginPanel');
+const ownerShell = document.querySelector('#ownerShell');
+const authStatus = document.querySelector('#authStatus');
+const dashboardStatus = document.querySelector('#dashboardStatus');
+const loginButton = document.querySelector('#loginButton');
+let client;
+let clients = [];
+let appointments = [];
+let services = [];
+let currentUserId = null;
+let authRevision = 0;
+let loadRevision = 0;
+
+function clearPrivateData() {
+  clients = [];
+  appointments = [];
+  services = [];
+  loadRevision++;
+  for (const id of ['overviewAppointments', 'allAppointments', 'clientTable']) {
+    document.getElementById(id).replaceChildren();
+  }
+  for (const id of ['clientCount', 'upcomingCount', 'consultationCount']) {
+    document.getElementById(id).textContent = '—';
+  }
+  document.querySelector('#clientSearch').value = '';
+  dashboardStatus.textContent = '';
+  ownerShell.hidden = true;
+  loginPanel.hidden = false;
+}
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+const dateTime = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric',
+  hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+});
+
+function upcoming() {
+  return appointments.filter(row => ['pending', 'confirmed'].includes(row.status)
+    && new Date(row.ends_at).getTime() > Date.now());
+}
+
+function appointmentCard(row) {
+  const person = clients.find(item => item.id === row.client_id);
+  const service = services.find(item => item.id === row.service_id
+    && item.duration_minutes === row.duration_minutes);
+  const card = element('article', undefined, 'owner-appointment');
+  card.append(element('h3', row.kind === 'block' ? 'Blocked time'
+    : person ? `${person.first_name} ${person.last_name}`.trim() : 'Client unavailable'));
+  card.append(element('p', dateTime.format(new Date(row.starts_at))));
+  card.append(element('p', `${service?.name || row.kind} · ${row.duration_minutes || Math.round((new Date(row.ends_at) - new Date(row.starts_at)) / 60000)} min · ${row.status.replaceAll('_', ' ')}`));
+  if (row.address) card.append(element('p', row.address));
+  if (Array.isArray(row.addons) && row.addons.length) {
+    card.append(element('p', 'Add-ons: ' + row.addons.map(addon =>
+      typeof addon === 'string' ? addon : addon.name || addon.id || 'Add-on').join(', ')));
+  }
+  if (row.scraping_notes) card.append(element('p', `Scraping focus: ${row.scraping_notes}`));
+  return card;
+}
+
+function renderAppointments() {
+  const next = upcoming();
+  document.querySelector('#upcomingCount').textContent = next.filter(row => row.kind !== 'block').length;
+  document.querySelector('#consultationCount').textContent = next.filter(row => row.kind === 'consultation').length;
+  const overview = document.querySelector('#overviewAppointments');
+  const all = document.querySelector('#allAppointments');
+  overview.replaceChildren(...next.slice(0, 3).map(appointmentCard));
+  if (!next.length) overview.append(element('p', 'No upcoming appointments.'));
+  const rows = document.querySelector('#appointmentFilter').value === 'all' ? appointments : next;
+  all.replaceChildren(...rows.map(appointmentCard));
+  if (!rows.length) all.append(element('p', 'No appointments to show.'));
+}
+
+function renderClients() {
+  const query = document.querySelector('#clientSearch').value.trim().toLowerCase();
+  const rows = clients.filter(row => `${row.first_name} ${row.last_name} ${row.email} ${row.phone}`.toLowerCase().includes(query));
+  const table = document.querySelector('#clientTable');
+  table.replaceChildren(...rows.map(row => {
+    const tr = element('tr');
+    const visits = appointments.filter(appointment => appointment.client_id === row.id
+      && appointment.status === 'completed' && appointment.kind === 'massage').length;
+    for (const value of [`${row.first_name} ${row.last_name}`.trim(), row.email, row.phone, visits]) {
+      tr.append(element('td', value));
+    }
+    return tr;
+  }));
+  if (!rows.length) {
+    const td = element('td', 'No clients to show.');
+    td.colSpan = 4;
+    const tr = element('tr');
+    tr.append(td);
+    table.append(tr);
+  }
+}
+
+async function readAll(table, order, userId) {
+  const rows = [];
+  for (let offset = 0; ; offset += 1000) {
+    if (userId !== currentUserId) throw new Error('Session changed');
+    const { data, error } = await client.from(table).select('*').order(order).order('id').range(offset, offset + 999);
+    if (error) throw error;
+    rows.push(...data);
+    if (data.length < 1000) return rows;
+  }
+}
+
+async function loadDashboard() {
+  if (!currentUserId) return;
+  const revision = ++loadRevision;
+  const userId = currentUserId;
+  dashboardStatus.textContent = 'Loading your dashboard…';
+  document.querySelector('#refreshData').disabled = true;
+  try {
+    const [clientRows, appointmentRows, serviceRows] = await Promise.all([
+      readAll('wh_clients', 'created_at', userId),
+      readAll('wh_appointments', 'starts_at', userId),
+      readAll('wh_services', 'name', userId),
+    ]);
+    if (revision !== loadRevision || userId !== currentUserId) return;
+    clients = clientRows;
+    appointments = appointmentRows;
+    services = serviceRows;
+    document.querySelector('#clientCount').textContent = clients.length;
+    renderAppointments();
+    renderClients();
+    dashboardStatus.textContent = 'Up to date. Times shown in Atlanta time.';
+  } catch {
+    if (revision === loadRevision) dashboardStatus.textContent = 'Unable to load your records. Check your connection and click Refresh.';
+  } finally {
+    if (revision === loadRevision) document.querySelector('#refreshData').disabled = false;
+  }
+}
+
+async function applySession(session) {
+  const revision = ++authRevision;
+  const userId = session?.user?.id;
+  if (userId && userId === currentUserId) return;
+  currentUserId = null;
+  clearPrivateData();
+  if (!userId) { authStatus.textContent = 'Sign in with your owner email and password.'; return; }
+  authStatus.textContent = 'Checking owner access…';
+  try {
+    const { data, error } = await client.from('wh_staff').select('user_id').eq('user_id', userId).maybeSingle();
+    if (revision !== authRevision) return;
+    if (error) throw error;
+    if (!data) { authStatus.textContent = 'This account has no owner access. Please use the owner login.'; return; }
+    currentUserId = userId;
+    loginPanel.hidden = true;
+    ownerShell.hidden = false;
+    await loadDashboard();
+  } catch {
+    if (revision === authRevision) authStatus.textContent = 'Unable to verify owner access. Please try signing in again.';
+  }
+}
+
+function go(view) {
+  document.querySelectorAll('.view').forEach(node => node.classList.toggle('active', node.id === view));
+  document.querySelectorAll('[data-view]').forEach(node => node.classList.toggle('active', node.dataset.view === view));
+}
+document.querySelectorAll('[data-view], [data-go]').forEach(button => button.addEventListener('click', () => go(button.dataset.view || button.dataset.go)));
+document.querySelector('#appointmentFilter').addEventListener('change', renderAppointments);
+document.querySelector('#clientSearch').addEventListener('input', renderClients);
+document.querySelector('#refreshData').addEventListener('click', loadDashboard);
+document.querySelector('#loginForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!client) return;
+  loginButton.disabled = true;
+  authStatus.textContent = 'Signing in…';
+  try {
+    const { error } = await client.auth.signInWithPassword({
+      email: document.querySelector('#ownerEmail').value.trim(),
+      password: document.querySelector('#ownerPassword').value,
+    });
+    if (error) authStatus.textContent = 'Unable to sign in. Check your email and password, then try again.';
+  } catch { authStatus.textContent = 'Unable to connect. Please try again.'; }
+  finally { document.querySelector('#ownerPassword').value = ''; loginButton.disabled = false; }
+});
+document.querySelector('#signOut').addEventListener('click', async () => {
+  currentUserId = null;
+  authRevision++;
+  clearPrivateData();
+  authStatus.textContent = 'Signing out…';
+  try {
+    const { error } = await client.auth.signOut({ scope: 'local' });
+    authStatus.textContent = error ? 'Sign-out could not finish. Please close this tab and try again.' : 'You have signed out.';
+  } catch { authStatus.textContent = 'Sign-out could not finish. Please close this tab and try again.'; }
+});
+document.querySelector('#todayLabel').textContent = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/New_York', weekday: 'long', month: 'long', day: 'numeric',
+}).format(new Date()).toUpperCase();
+
+try {
+  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm');
+  client = createClient(supabaseConfig.url, supabaseConfig.publishableKey);
+  client.auth.onAuthStateChange((_event, session) => {
+    // Avoid awaiting Supabase requests from inside the auth callback.
+    setTimeout(() => applySession(session), 0);
+  });
+  loginButton.disabled = false;
+} catch { authStatus.textContent = 'Unable to load sign-in. Check your connection and refresh this page.'; }
